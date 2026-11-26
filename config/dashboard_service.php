@@ -3,7 +3,7 @@
 // 1 função = 1 responsabilidade, tipagem, prepare sempre, sem variável dentro do SQL
 
 function getDashboardKpis(PDO $pdo): array {
-  $sql = "SELECT (SELECT COUNT(*) FROM cliente) AS clientes, (SELECT COUNT(*) FROM ordem_servico) AS ordens, (SELECT COUNT(*) FROM tecnico) AS tecnicos, (SELECT COUNT(*) FROM peca) AS pecas, (SELECT COUNT(*) FROM ordem_servico WHERE status IN ('AGUARDANDO','EM_CONSERTO','AGUARDANDO_PECA')) AS abertas, (SELECT COUNT(*) FROM ordem_servico WHERE status='PRONTO') AS prontas, (SELECT COUNT(*) FROM ordem_servico WHERE status='ENTREGUE') AS entregues";
+  $sql = "SELECT (SELECT COUNT(*) FROM cliente) AS clientes, (SELECT COUNT(*) FROM ordem_servico) AS ordens, (SELECT COUNT(*) FROM tecnico) AS tecnicos, (SELECT COUNT(*) FROM peca) AS pecas, (SELECT COUNT(*) FROM ordem_servico WHERE status IN ('ABERTA','EM_ANALISE','AGUARDANDO_PECA')) AS abertas, (SELECT COUNT(*) FROM ordem_servico WHERE status='PRONTA') AS prontas, (SELECT COUNT(*) FROM ordem_servico WHERE status='ENTREGUE') AS entregues";
   return $pdo->query($sql)->fetch();
 }
 
@@ -14,7 +14,7 @@ function getFinanceiroMes(PDO $pdo, string $mes): array {
   $map = ['Pix'=>0,'Dinheiro'=>0,'Cartão'=>0];
   foreach($st->fetchAll() as $r) $map[$r['forma_pagamento']] = (float)$r['total'];
 
-  $st = $pdo->prepare("SELECT COALESCE(SUM(valor_mao_obra),0) AS total FROM ordem_servico WHERE DATE_FORMAT(criado_em,'%Y-%m')=? AND status IN ('PRONTO','ENTREGUE')");
+  $st = $pdo->prepare("SELECT COALESCE(SUM(valor),0) AS total FROM ordem_servico WHERE DATE_FORMAT(criado_em,'%Y-%m')=? AND status IN ('PRONTA','ENTREGUE')");
   $st->execute([$mes]); $maoObra = (float)$st->fetchColumn();
 
   $st = $pdo->prepare("SELECT COALESCE(SUM(op.preco_venda*op.quantidade),0) AS total FROM ordem_peca op JOIN ordem_servico os ON os.id=op.ordem_id WHERE DATE_FORMAT(os.criado_em,'%Y-%m')=?");
