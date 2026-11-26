@@ -1,4 +1,5 @@
 <?php
+$cliente_pre = (int)($_GET['cliente_id'] ?? 0); // vem de clientes.php -> + OS
 session_start();
 // Avançar status rápido - mantém estilo, só muda status
 if(($_POST['acao'] ?? '') === 'avancar' && !empty($_POST['id'])){
@@ -108,4 +109,4 @@ function avisarWhats(btn){
 }
 </script>
 
-</body></html>
+<script>if(new URLSearchParams(location.search).get("cliente_id")){ document.querySelector("form")?.scrollIntoView({behavior:"smooth"}); document.querySelector("select[name=cliente_id]")?.focus(); }</script></body></html>

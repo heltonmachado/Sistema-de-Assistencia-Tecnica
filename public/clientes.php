@@ -10,7 +10,7 @@ if($_SERVER['REQUEST_METHOD']==='POST' && hash_equals($csrf, $_POST['csrf']??'')
   $acao=$_POST['acao']??'';
   if($acao==='cadastrar'){ $pdo->prepare("INSERT INTO cliente (nome,telefone,email,endereco) VALUES (?,?,?,?)")->execute([trim($_POST['nome']), trim($_POST['telefone']), trim($_POST['email']), trim($_POST['endereco'])]); $msg='Cliente cadastrado.'; }
   if($acao==='atualizar'){ $pdo->prepare("UPDATE cliente SET nome=?, telefone=?, email=?, endereco=? WHERE id=?")->execute([trim($_POST['nome']), trim($_POST['telefone']), trim($_POST['email']), trim($_POST['endereco']), (int)$_POST['id']]); $msg='Cliente atualizado.'; }
-  if($acao==='excluir'){ $pdo->prepare("DELETE FROM cliente WHERE id=?")->execute([(int)$_POST['id']]); $msg='Cliente excluído.'; }
+  if($acao==='<a href="ordens.php?cliente_id=<?= $c[\'id\'] ?? $row[\'id\'] ?? $cli[\'id\'] ?>" class="btn btn-nova-ordem" style="background:#7c3aed;color:#fff;padding:6px 12px;border-radius:8px;text-decoration:none;white-space:nowrap">+ OS</a> excluir'){ $pdo->prepare("DELETE FROM cliente WHERE id=?")->execute([(int)$_POST['id']]); $msg='Cliente excluído.'; }
 }
 try{ $lista=$pdo->query("SELECT * FROM cliente ORDER BY id DESC")->fetchAll(); }catch(Exception $e){ $lista=[]; $erro_db=$e->getMessage(); }
 ?>
