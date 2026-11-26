@@ -1,0 +1,14 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.2' }
+      - run: php -l public/index.php
+      - run: php -l src/Services/OrdemServicoService.php
+      - run: php -l src/Services/ClienteService.php
+      - run: php tests/ClienteServiceTest.php
+      - run: php tests/OrdemServicoServiceTest.php

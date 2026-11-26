@@ -1,0 +1,43 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: assistech_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: assistech
+      MYSQL_USER: assistech
+      MYSQL_PASSWORD: root
+    ports:
+      - "3310:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  app:
+    build: .
+    container_name: assistech_app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_NAME: assistech
+      DB_USER: root
+      DB_PASS: root
+    ports:
+      - "8000:80"
+    volumes:
+      - ./public:/var/www/html/public
+      - ./config:/var/www/html/config
+      - ./sql:/var/www/html/sql
+      - ./vendor:/var/www/html/vendor
+
+volumes:
+  db_data:
