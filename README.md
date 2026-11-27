@@ -1,6 +1,9 @@
 Assistech - Sistema de Gestão de Assistência Técnica - Belém / PA
 
 Sistema para gestão de assistência técnica que conserta micro-ondas, TV, ventilador e celular.
+Sobre o projeto
+
+Sistema web para controlar clientes, ordens de serviço, estoque de peças e pagamentos de uma assistência técnica real.
 Regras implementadas
 
     Cliente: WhatsApp com 11 dígitos, CPF com 11 dígitos, endereço obrigatório
@@ -13,10 +16,16 @@ Regras implementadas
 Tecnologias
 
 PHP 8.2, POO, SOLID, Clean Code, Repository, Service, Controller, DTO, MySQL com PDO prepared, API RESTful JSON, Docker + Redis, PHPUnit, CI/CD GitHub Actions
+Pré-requisitos
+
+    Docker
+    Docker Compose
+    Git
+
 Como rodar
 
-Pré-requisitos: Docker e Docker Compose instalados.
-
+git clone https://github.com/heltonmachado/Sistema-de-Assistencia-Tecnica.git
+cd Sistema-de-Assistencia-Tecnica
 cp .env.example .env
 docker compose up -d --build
 
@@ -25,6 +34,11 @@ Frontend
 
 http://localhost:8000/
 API
+Método	Endpoint	Descrição
+GET	/ordens	Listar ordens
+POST	/ordens	Criar ordem
+PUT	/ordens/status?id=1	Atualizar status da ordem
+Exemplos
 
 Listar ordens:
 
@@ -46,6 +60,15 @@ Testes
 
 vendor/bin/phpunit
 
+Estrutura do projeto
+
+config/     - Configuração
+public/     - Frontend e ponto de entrada
+src/        - Código PHP (Controller, Service, Repository, DTO)
+scripts/    - Scripts de apoio
+sql/        - Banco e seed
+tests/      - Testes PHPUnit
+
 Dados de demonstração
 
 Criados pelo seed:
@@ -56,3 +79,6 @@ Criados pelo seed:
     5 ordens: OS-2026-001 a OS-2026-005
 
 As credenciais do usuário dono de demonstração são criadas pelo seed. Consulte o arquivo sql/seed.sql ou o .env.example para os dados de acesso local.
+Autor
+
+Helton Machado - Desenvolvedor Full Stack
