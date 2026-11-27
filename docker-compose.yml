@@ -36,8 +36,8 @@ services:
     volumes:
       - ./public:/var/www/html/public
       - ./config:/var/www/html/config
+      - ./src:/var/www/html/src
       - ./sql:/var/www/html/sql
-      - ./vendor:/var/www/html/vendor
 
 volumes:
   db_data:

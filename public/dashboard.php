@@ -20,7 +20,7 @@ try{ $recentes=$pdo->query("SELECT o.*, c.nome as cliente FROM ordem_servico o L
 <!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dashboard - Assistech</title><link rel="stylesheet" href="styles/assistech.css?v=100"><style id="acoes-dashboard">/* Dashboard - Ações lado a lado */ table td:last-child{display:flex!important;gap:6px!important;flex-wrap:nowrap!important;align-items:center!important;white-space:nowrap!important;} table td:last-child .btn, table td:last-child button{flex:0 0 auto!important;white-space:nowrap!important;padding:6px 12px!important;font-size:13px!important;line-height:1.3!important;margin:0!important;} table th:last-child{white-space:nowrap!important;} table{width:100%;} .card{overflow-x:auto!important;}</style>
 </head>
 <body>
-<div class="topbar"><div class="topbar-inner"><b>ASSISTECH</b><nav><a href="dashboard.php" class="active">Dashboard</a><a href="clientes.php">Clientes</a><a href="ordens.php">Ordens</a><a href="financeiro.php">Financeiro</a><a href="#" onclick="abrirModalSair();return false;">Sair</a></nav></div></div>
+<div class="topbar"><div class="topbar-inner"><b>ASSISTECH</b><nav><a href="dashboard.php" class="active">Dashboard</a><a href="clientes.php">Clientes</a><a href="ordens.php">Ordens</a><a href="tecnicos.php">Técnicos</a><a href="financeiro.php">Financeiro</a><a href="#" onclick="abrirModalSair();return false;">Sair</a></nav></div></div>
 <div class="container">
 <h1>Dashboard</h1><p class="sub">Olá, <?= e($_SESSION['tecnico_nome']??'Técnico') ?> — ordens, clientes e financeiro da assistência.</p>
 <?php if($erro_db): ?><div class="alert alert-error">Erro banco: <?= e($erro_db) ?></div><?php endif; ?>
