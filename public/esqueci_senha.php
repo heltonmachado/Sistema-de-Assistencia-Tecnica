@@ -1,82 +1,93 @@
 <?php
+// 1 - Inicia a sessão para guardar mensagem de erro/sucesso
 session_start();
-require_once __DIR__.'/../config/database.php';
-$mailCfg = require __DIR__.'/../config/mail.php';
+
+// 2 - Carrega banco de dados e config de e-mail
+require_once __DIR__ . '/../config/database.php';
+$mailCfg = require __DIR__ . '/../config/mail.php';
+
+// 3 - Carrega PHPMailer MANUAL (sem vendor, vai junto com o git)
+require_once __DIR__ . '/../phpmailer/phpmailer/src/Exception.php';
+require_once __DIR__ . '/../phpmailer/phpmailer/src/PHPMailer.php';
+require_once __DIR__ . '/../phpmailer/phpmailer/src/SMTP.php';
+
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
 
-if($_SERVER['REQUEST_METHOD'] !== 'POST'){
-  header('Location: login.php'); exit;
+// 4 - Só aceita POST, se abrir direto volta para o login
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    header('Location: login.php');
+    exit;
 }
+
+// 5 - Valida o e-mail digitado
 $email_digitado = trim($_POST['email'] ?? '');
-if(!filter_var($email_digitado, FILTER_VALIDATE_EMAIL)){
-  $_SESSION['erro_login'] = 'Digite um e-mail válido.';
-  header('Location: login.php'); exit;
+if (!filter_var($email_digitado, FILTER_VALIDATE_EMAIL)) {
+    $_SESSION['erro_login'] = 'Digite um e-mail válido.';
+    header('Location: login.php');
+    exit;
 }
 
-$token = bin2hex(random_bytes(32));
-$expira = date('Y-m-d H:i:s', strtotime('+30 minutes'));
-try{
-  $pdo = conectar();
-  $pdo->exec("CREATE TABLE IF NOT EXISTS password_resets (id INT AUTO_INCREMENT PRIMARY KEY, email VARCHAR(255), token VARCHAR(255), expira DATETIME, criado DATETIME DEFAULT CURRENT_TIMESTAMP)");
-  $pdo->prepare("DELETE FROM password_resets WHERE email=?")->execute([$email_digitado]);
-  $pdo->prepare("INSERT INTO password_resets (email, token, expira) VALUES (?,?,?)")->execute([$email_digitado, $token, $expira]);
-}catch(Exception $e){}
+// 6 - Procura o usuário no banco
+try {
+    $stmt = $pdo->prepare("SELECT id FROM usuarios WHERE email = :email LIMIT 1");
+    $stmt->execute(['email' => $email_digitado]);
+    $usuario = $stmt->fetch(PDO::FETCH_ASSOC);
 
-$link = "http://localhost:8000/redefinir_senha.php?token=".$token;
-$email_safe = htmlspecialchars($email_digitado);
+    // 7 - Por segurança, mesmo se não achar, mostra mensagem genérica
+    if (!$usuario) {
+        $_SESSION['sucesso_login'] = 'Se o e-mail existir, enviamos o link de recuperação.';
+        header('Location: login.php');
+        exit;
+    }
 
-require __DIR__.'/../vendor/autoload.php';
-$mail = new PHPMailer(true);
-try{
-  $mail->isSMTP();
-  $mail->Host = $mailCfg['host'];
-  $mail->SMTPAuth = true;
-  $mail->Username = $mailCfg['username'];
-  $mail->Password = $mailCfg['password'];
-  $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
-  $mail->Port = $mailCfg['port'];
-  $mail->CharSet = 'UTF-8';
-  $mail->setFrom($mailCfg['from_email'], 'Assistech - Assistência Técnica');
-  $mail->addAddress($mailCfg['destino']);
-  $mail->Subject = 'Assistech - Redefinição de senha solicitada';
-  $mail->isHTML(true);
+    // 8 - Gera token e validade de 1 hora
+    $token = bin2hex(random_bytes(32));
+    $expira = date('Y-m-d H:i:s', strtotime('+1 hour'));
 
-  // MENSAGEM PROFISSIONAL ASSISTECH
-  $mail->Body = '
-  <div style="font-family:Arial,Helvetica,sans-serif;background:#f2f4f7;padding:24px;">
-    <div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb;">
-      <div style="background:#0f172a;padding:22px 28px;">
-        <div style="font-size:22px;font-weight:800;color:#ffffff;letter-spacing:.5px;">ASSISTECH</div>
-        <div style="color:#cbd5e1;font-size:13px;margin-top:4px;">Assistência Técnica • Belém - PA</div>
-      </div>
-      <div style="padding:28px;">
-        <h2 style="margin:0 0 8px;color:#0f172a;font-size:20px;">Redefinição de senha</h2>
-        <p style="color:#475569;font-size:14px;line-height:1.6;margin:0 0 16px;">Olá,</p>
-        <p style="color:#475569;font-size:14px;line-height:1.6;margin:0 0 16px;">Recebemos uma solicitação de redefinição de senha no sistema <b>Assistech</b>.</p>
-        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:14px 16px;margin:0 0 20px;">
-          <div style="font-size:12px;color:#64748b;text-transform:uppercase;letter-spacing:.5px;">E-mail informado</div>
-          <div style="font-size:15px;color:#0f172a;font-weight:700;margin-top:4px;">'.$email_safe.'</div>
-          <div style="font-size:12px;color:#64748b;margin-top:8px;">Este link é válido por <b>30 minutos</b> e só pode ser usado uma vez.</div>
-        </div>
-        <div style="text-align:center;margin:0 0 20px;">
-          <a href="'.$link.'" style="display:inline-block;background:#2563eb;color:#ffffff;text-decoration:none;font-weight:700;font-size:15px;padding:13px 26px;border-radius:8px;">Redefinir minha senha</a>
-        </div>
-        <p style="color:#64748b;font-size:12px;line-height:1.6;margin:0 0 8px;">Se o botão não funcionar, copie e cole este link no navegador:</p>
-        <p style="color:#2563eb;font-size:12px;word-break:break-all;margin:0 0 20px;">'.$link.'</p>
-        <p style="color:#64748b;font-size:12px;line-height:1.6;margin:0;">Se você não solicitou esta alteração, ignore este e-mail. Sua senha atual continuará valendo e nenhuma alteração será feita.</p>
-      </div>
-      <div style="background:#f8fafc;padding:16px 28px;border-top:1px solid #e5e7eb;">
-        <p style="margin:0;color:#94a3b8;font-size:12px;">© Assistech - Assistência Técnica • Este é um e-mail automático, não responda.</p>
-        <p style="margin:4px 0 0;color:#94a3b8;font-size:12px;">Dúvidas? Fale com a equipe Assistech.</p>
-      </div>
-    </div>
-  </div>';
+    $stmt = $pdo->prepare("UPDATE usuarios SET reset_token = :token, reset_expires = :expira WHERE id = :id");
+    $stmt->execute([
+        'token'  => $token,
+        'expira' => $expira,
+        'id'     => $usuario['id']
+    ]);
 
-  $mail->AltBody = "ASSISTECH - Redefinição de senha\n\nRecebemos uma solicitação de redefinição de senha.\nE-mail informado: $email_digitado\nLink válido por 30 minutos: $link\n\nSe você não solicitou, ignore este e-mail.";
-  $mail->send();
-  $_SESSION['sucesso_login'] = 'Link enviado para heltonmachado2017@gmail.com. Verifique sua caixa de entrada.';
-}catch(Exception $e){
-  $_SESSION['erro_login'] = 'Não consegui enviar. Verifique a chave do Google em config/mail.php.';
+    // 9 - Monta o link de redefinição
+    $baseUrl = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? 'https' : 'http') . '://' . $_SERVER['HTTP_HOST'] . dirname($_SERVER['PHP_SELF']);
+    $link = rtrim($baseUrl, '/') . '/redefinir_senha.php?token=' . $token;
+
+    // 10 - Configura e envia o e-mail com PHPMailer
+    $mail = new PHPMailer(true);
+    $mail->isSMTP();
+    $mail->Host       = $mailCfg['host'] ?? $mailCfg['smtp_host'] ?? 'smtp.gmail.com';
+    $mail->SMTPAuth   = true;
+    $mail->Username   = $mailCfg['username'] ?? $mailCfg['user'] ?? $mailCfg['email'] ?? '';
+    $mail->Password   = $mailCfg['password'] ?? $mailCfg['pass'] ?? '';
+    $mail->SMTPSecure = $mailCfg['encryption'] ?? $mailCfg['secure'] ?? PHPMailer::ENCRYPTION_STARTTLS;
+    $mail->Port       = $mailCfg['port'] ?? 587;
+    $mail->CharSet    = 'UTF-8';
+
+    $mail->setFrom($mailCfg['from'] ?? $mail->Username, $mailCfg['from_name'] ?? 'Assistech');
+    $mail->addAddress($email_digitado);
+    $mail->isHTML(true);
+    $mail->Subject = 'Recuperação de senha - Assistech';
+    $mail->Body = "
+        <p>Você solicitou a recuperação de senha.</p>
+        <p>Clique no link abaixo para criar uma nova senha (válido por 1 hora):</p>
+        <p><a href='{$link}'>Redefinir minha senha</a></p>
+        <p>Se não foi você, ignore este e-mail.</p>
+    ";
+    $mail->AltBody = "Acesse para redefinir sua senha: {$link}";
+
+    $mail->send();
+
+    $_SESSION['sucesso_login'] = 'Se o e-mail existir, enviamos o link de recuperação.';
+    header('Location: login.php');
+    exit;
+
+} catch (Exception $e) {
+    // Erro do PHPMailer ou do banco
+    $_SESSION['erro_login'] = 'Não foi possível enviar o e-mail. Tente novamente.';
+    header('Location: login.php');
+    exit;
 }
-header('Location: login.php'); exit;
