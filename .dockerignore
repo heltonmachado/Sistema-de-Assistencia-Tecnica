@@ -1,0 +1,43 @@
+# Assistech - .dockerignore
+# Não copiar para dentro da imagem Docker
+
+# Git e GitHub
+.git
+.github
+.gitignore
+.dockerignore
+
+# Documentação
+README.md
+README-*.pdf
+
+# Segredos - NUNCA ir para a imagem
+.env
+.env.local
+.env.*.local
+.env.production
+*.pem
+*.key
+
+# Dependências - o Dockerfile instala de novo
+vendor/
+node_modules/
+
+# Logs
+*.log
+logs/
+
+# Dev / Testes / IDE
+tests/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Dados locais / backup
+docker-data/
+data/
+*.sql.bak
+*.bak
+*.tmp
+*.cache
