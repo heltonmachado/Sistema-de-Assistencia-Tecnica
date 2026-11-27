@@ -148,18 +148,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['acao'])) {
                 $mensagem = 'Você não pode excluir a si mesmo.';
                 $tipo_mensagem = 'erro';
             } else {
-                // Verifica histórico em historico_status - se tem, já mexeu em ordens
-                $hist = $pdo->prepare("SELECT COUNT(*) AS total FROM historico_status WHERE tecnico_id = ?");
-                $hist->execute([$id]);
-                $total_hist = (int)($hist->fetch()['total'] ?? 0);
-                if ($total_hist > 0) {
-                    $mensagem = "Não é possível excluir. Este técnico tem {$total_hist} registro(s) em historico_status (já mexeu em ordens).";
-                    $tipo_mensagem = 'erro';
-                } else {
+                // Reatribui historico para o DONO id 1 para nao perder informacao
+                try {
+                    $pdo->beginTransaction();
+                    $hist = $pdo->prepare("SELECT COUNT(*) AS total FROM historico_status WHERE tecnico_id = ?");
+                    $hist->execute([$id]);
+                    $total_hist = (int)($hist->fetch()['total'] ?? 0);
+                    if ($total_hist > 0) {
+                        $re = $pdo->prepare("UPDATE historico_status SET tecnico_id = 1 WHERE tecnico_id = ?");
+                        $re->execute([$id]);
+                    }
+                    // Transfere as ordens / equipamentos do tecnico para o DONO id 1
+                    $ord = $pdo->prepare("UPDATE ordem_servico SET tecnico_id = 1 WHERE tecnico_id = ?");
+                    $ord->execute([$id]);
+                    $total_ord = $ord->rowCount();
                     $st = $pdo->prepare("DELETE FROM tecnico WHERE id = ?");
                     $st->execute([$id]);
-                    $mensagem = 'Técnico excluído com sucesso!';
+                    $pdo->commit();
+                    $mensagem = $total_hist > 0 ? "Técnico excluído com sucesso! {$total_hist} registro(s) de histórico e {$total_ord} ordem(ns) foram transferidos para o DONO principal." : 'Técnico excluído com sucesso!';
                     $tipo_mensagem = 'sucesso';
+                } catch (Exception $e) {
+                    if ($pdo->inTransaction()) { $pdo->rollBack(); }
+                    $mensagem = 'Erro ao excluir técnico: ' . $e->getMessage();
+                    $tipo_mensagem = 'erro';
                 }
             }
         }
@@ -178,31 +189,20 @@ $tecnicos = $pdo->query("SELECT id, nome, email, papel FROM tecnico ORDER BY nom
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Técnicos - Assistech</title>
     <!-- CSS fica em public/styles/assistech.css - mesmo caminho do seu projeto -->
-    <link rel="stylesheet" href="styles/assistech.css">
+    
+  
+  <link rel="stylesheet" href="styles/assistech.css?v=101">
 </head>
 <body>
 
 <!-- ===== TOPBAR - mesmo padrão do login.php e do header.php ===== -->
-<div class="topbar">
-    <div class="topbar-inner">
-        <b>ASSISTECH</b><span>Assistência Técnica</span>
-        <nav class="nav">
-            <a href="dashboard.php" class="nav-link">Dashboard</a>
-            <a href="clientes.php" class="nav-link">Clientes</a>
-            <a href="ordens.php" class="nav-link">Ordens</a>
-            <a href="financeiro.php" class="nav-link">Financeiro</a>
-            <a href="tecnicos.php" class="nav-link active">Técnicos</a>
-            <a href="logout.php" class="nav-link">Sair</a>
-        </nav>
-        <span><?php echo htmlspecialchars($nome_logado); ?> (DONO)</span>
-    </div>
-</div>
+<div class="topbar"><div class="topbar-inner"><b>ASSISTECH</b><nav><a href="dashboard.php" class="">Dashboard</a><a href="clientes.php">Clientes</a><a href="ordens.php">Ordens</a><a href="tecnicos.php" class="active">Técnicos</a><a href="financeiro.php">Financeiro</a><a href="#" onclick="abrirModalSair();return false;">Sair</a></nav></div></div>
 
 <main class="container">
     <div class="page-header">
         <h1>Técnicos Cadastrados</h1>
         <p class="subtitle">Somente o DONO vê esta página. Aqui você cria, edita e exclui técnicos.</p>
-        <button type="button" class="btn btn-primary" onclick="abrirModalCriar()">+ Novo Técnico</button>
+        <button type="button" class="btn btn-ver" onclick="abrirModalCriar()">+ Novo Técnico</button>
     </div>
 
     <!-- Mensagem de sucesso / erro -->
@@ -253,7 +253,7 @@ $tecnicos = $pdo->query("SELECT id, nome, email, papel FROM tecnico ORDER BY nom
             </tbody>
         </table>
     </div>
-    <p class="hint">Dica: para excluir, o técnico não pode ter histórico em historico_status e não pode ser o DONO principal (id 1).</p>
+    <p class="hint">Dica: ao excluir, o histórico do técnico é transferido para o DONO principal (id 1) para não perder informação.</p>
 </main>
 
 <!-- ===== MODAL CRIAR ===== -->
@@ -287,7 +287,7 @@ $tecnicos = $pdo->query("SELECT id, nome, email, papel FROM tecnico ORDER BY nom
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" onclick="fecharModal('modalCriar')">Cancelar</button>
-                <button type="submit" class="btn btn-primary">Criar Técnico</button>
+                <button type="submit" class="btn btn-ver">Criar Técnico</button>
             </div>
         </form>
     </div>
@@ -327,7 +327,7 @@ $tecnicos = $pdo->query("SELECT id, nome, email, papel FROM tecnico ORDER BY nom
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" onclick="fecharModal('modalEditar')">Cancelar</button>
-                <button type="submit" class="btn btn-primary">Salvar Alterações</button>
+                <button type="submit" class="btn btn-ver">Salvar Alterações</button>
             </div>
         </form>
     </div>
@@ -341,7 +341,7 @@ $tecnicos = $pdo->query("SELECT id, nome, email, papel FROM tecnico ORDER BY nom
             <button type="button" class="modal-close" onclick="fecharModal('modalExcluir')">&times;</button>
         </div>
         <p>Tem certeza que deseja excluir <strong id="excluir_nome"></strong>?</p>
-        <p class="hint">Se ele já mexeu em alguma ordem (historico_status), o sistema vai bloquear a exclusão.</p>
+        <p class="hint">Se ele já mexeu em alguma ordem, o histórico será transferido para o DONO principal (id 1).</p>
         <form method="POST" action="tecnicos.php">
             <input type="hidden" name="csrf" value="<?php echo htmlspecialchars($csrf); ?>">
             <input type="hidden" name="acao" value="excluir">
@@ -356,8 +356,8 @@ $tecnicos = $pdo->query("SELECT id, nome, email, papel FROM tecnico ORDER BY nom
 
 <script>
 // JS - Controle dos modais - mesmo padrão de clientes.php
-function abrirModal(id) { document.getElementById(id).classList.add('open'); }
-function fecharModal(id) { document.getElementById(id).classList.remove('open'); }
+function abrirModal(id) { document.getElementById(id).classList.add('show'); }
+function fecharModal(id) { document.getElementById(id).classList.remove('show'); }
 function abrirModalCriar() {
     document.getElementById('criar_nome').value = '';
     document.getElementById('criar_email').value = '';
@@ -387,7 +387,7 @@ function abrirModalExcluir(id, nome) {
 }
 window.addEventListener('click', function(e) {
     if (e.target.classList && e.target.classList.contains('modal')) {
-        e.target.classList.remove('open');
+        e.target.classList.remove('show');
     }
 });
 </script>
