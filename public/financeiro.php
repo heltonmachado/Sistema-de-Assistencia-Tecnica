@@ -16,7 +16,7 @@ if($_SERVER['REQUEST_METHOD']==='POST' && hash_equals($csrf, $_POST['csrf']??'')
 }
 try{ $lista=$pdo->query("SELECT * FROM financeiro ORDER BY data DESC, id DESC")->fetchAll(); }catch(Exception $e){ $lista=[]; $erro_db=$e->getMessage(); }
 ?>
-<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Financeiro - Assistech</title><link rel="stylesheet" href="styles/assistech.css?v=100"></head>
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Financeiro - Assistech</title><link rel="stylesheet" href="styles/assistech.css?v=101"></head>
 <body>
 <div class="topbar"><div class="topbar-inner"><b>ASSISTECH</b><nav><a href="dashboard.php">Dashboard</a><a href="clientes.php">Clientes</a><a href="ordens.php">Ordens</a><a href="tecnicos.php">Técnicos</a><a href="financeiro.php" class="active">Financeiro</a><a href="#" onclick="abrirModalSair();return false;">Sair</a></nav></div></div>
 <div class="container">

@@ -60,3 +60,76 @@ table th:last-child{
 /* Tabela não espreme - rola pro lado se precisar */
 table{ min-width:100%; }
 .table-wrap, .card{ overflow-x:auto !important; }
+
+.modal.open{ display:flex !important; }
+/* SENIOR V2 CLIENTES - SO CSS */
+.card .modal-actions{ justify-content:flex-end !important; }
+.card .modal-actions .btn{ flex:0 0 auto !important; width:auto !important; height:40px !important; padding:0 22px !important; border-radius:10px !important; }
+#busca-cliente{ height:40px !important; border-radius:10px !important; }
+#busca-cliente + span{ display:block !important; font-size:12px !important; color:#64748b !important; margin-top:6px !important; }
+table th{ font-size:12px !important; text-transform:uppercase !important; letter-spacing:.04em !important; }
+table td:last-child{ flex-wrap:wrap !important; }
+table td:last-child .btn, table td:last-child button, table td:last-child a{ height:32px !important; display:inline-flex !important; align-items:center !important; padding:0 10px !important; font-size:13px !important; border-radius:8px !important; }
+.btn-whats{ background:#16a34a !important; color:#fff !important; }
+.btn-nova-ordem{ background:#2563eb !important; color:#fff !important; }
+/* ACOES SEM OS - 1 linha organizada */
+table td:last-child{ flex-wrap:nowrap !important; gap:6px !important; }
+table th:last-child{ min-width:380px !important; }
+table td:last-child .btn, table td:last-child button, table td:last-child a{ height:32px !important; padding:0 10px !important; white-space:nowrap !important; }
+/* DASHBOARD SENIOR - SO CSS, LOGICA TRAVADA */
+.grid{ display:grid !important; grid-template-columns:repeat(4,1fr) !important; gap:16px !important; margin-bottom:20px !important; }
+.grid .card{ padding:20px !important; border-radius:14px !important; }
+.grid .card h3{ font-size:13px !important; color:#64748b !important; text-transform:uppercase !important; letter-spacing:.04em !important; margin:0 0 8px !important; }
+.grid .valor{ font-size:28px !important; font-weight:800 !important; line-height:1.1 !important; }
+.grid .card small{ font-size:12px !important; color:#94a3b8 !important; }
+.grid .card .btn{ flex:0 0 auto !important; width:auto !important; }
+/* Tabela do dashboard - Ver / Editar em 1 linha */
+table th{ font-size:12px !important; text-transform:uppercase !important; letter-spacing:.04em !important; }
+table td:last-child{ flex-wrap:nowrap !important; gap:6px !important; }
+table th:last-child{ min-width:140px !important; }
+.btn-ver{ height:32px !important; display:inline-flex !important; align-items:center !important; padding:0 12px !important; font-size:13px !important; border-radius:8px !important; }
+.btn-editar, a.btn-editar{ height:32px !important; display:inline-flex !important; align-items:center !important; padding:0 12px !important; font-size:13px !important; border-radius:8px !important; }
+.status{ height:24px !important; display:inline-flex !important; align-items:center !important; padding:0 10px !important; }
+/* ORDENS SENIOR - SO CSS, LOGICA TRAVADA */
+.card{ border-radius:14px !important; padding:22px !important; }
+.card h3{ font-size:16px !important; color:#0f172a !important; margin:0 0 16px !important; }
+.form-grid{ gap:14px !important; }
+.form-grid input, .form-grid select{ height:40px !important; border-radius:10px !important; }
+.card .modal-actions{ justify-content:flex-end !important; }
+.card .modal-actions .btn{ flex:0 0 auto !important; width:auto !important; height:40px !important; padding:0 22px !important; border-radius:10px !important; }
+/* Filtros de ordens */
+select{ height:40px !important; border-radius:10px !important; }
+table th{ font-size:12px !important; text-transform:uppercase !important; letter-spacing:.04em !important; }
+table td{ vertical-align:middle !important; }
+.status{ height:24px !important; display:inline-flex !important; align-items:center !important; padding:0 10px !important; font-size:12px !important; border-radius:999px !important; }
+/* Acoes de ordens - 1 linha */
+.acoes-ordem{ display:flex !important; flex-wrap:nowrap !important; gap:6px !important; align-items:center !important; }
+.acoes-ordem .btn, .acoes-ordem button, .acoes-ordem a{ height:32px !important; display:inline-flex !important; align-items:center !important; padding:0 10px !important; font-size:13px !important; border-radius:8px !important; white-space:nowrap !important; }
+table td:last-child{ flex-wrap:nowrap !important; gap:6px !important; }
+/* TECNICOS SENIOR - SO CSS, LOGICA TRAVADA */
+.card{ border-radius:14px !important; padding:22px !important; }
+.card h3{ font-size:16px !important; color:#0f172a !important; margin:0 0 16px !important; }
+.form-grid{ gap:14px !important; }
+.form-grid input, .form-grid select{ height:40px !important; border-radius:10px !important; }
+.card .modal-actions{ justify-content:flex-end !important; }
+.card .modal-actions .btn{ flex:0 0 auto !important; width:auto !important; height:40px !important; padding:0 22px !important; border-radius:10px !important; }
+table th{ font-size:12px !important; text-transform:uppercase !important; letter-spacing:.04em !important; }
+table td{ vertical-align:middle !important; }
+table td:last-child{ flex-wrap:nowrap !important; gap:6px !important; }
+table th:last-child{ min-width:180px !important; }
+table td:last-child .btn, table td:last-child button, table td:last-child a{ height:32px !important; display:inline-flex !important; align-items:center !important; padding:0 10px !important; font-size:13px !important; border-radius:8px !important; white-space:nowrap !important; }
+/* FINANCEIRO SENIOR - SO CSS, LOGICA TRAVADA */
+.grid{ display:grid !important; grid-template-columns:repeat(4,1fr) !important; gap:16px !important; margin-bottom:20px !important; }
+.grid .card{ padding:20px !important; border-radius:14px !important; }
+.grid .card h3{ font-size:13px !important; color:#64748b !important; text-transform:uppercase !important; letter-spacing:.04em !important; margin:0 0 8px !important; }
+.grid .valor{ font-size:28px !important; font-weight:800 !important; line-height:1.1 !important; }
+.grid .card small{ font-size:12px !important; color:#94a3b8 !important; }
+.card{ border-radius:14px !important; padding:22px !important; }
+.form-grid input, .form-grid select{ height:40px !important; border-radius:10px !important; }
+select{ height:40px !important; border-radius:10px !important; }
+.card .modal-actions{ justify-content:flex-end !important; }
+.card .modal-actions .btn{ flex:0 0 auto !important; width:auto !important; height:40px !important; padding:0 22px !important; border-radius:10px !important; }
+table th{ font-size:12px !important; text-transform:uppercase !important; letter-spacing:.04em !important; }
+table td{ vertical-align:middle !important; }
+.status{ height:24px !important; display:inline-flex !important; align-items:center !important; padding:0 10px !important; font-size:12px !important; border-radius:999px !important; }
+table td:last-child{ flex-wrap:nowrap !important; gap:6px !important; }

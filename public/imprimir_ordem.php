@@ -15,7 +15,7 @@ $entrada_fmt = date('d/m/Y', $ts_entrada);
 $limite_fmt = date('d/m/Y', $ts_limite);
 $garantia = (int)($ordem['garantia']??90);
 ?>
-<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Ordem #<?= e($ordem['id']) ?> - Assistech</title><link rel="stylesheet" href="styles/assistech.css?v=100"><style>
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Ordem #<?= e($ordem['id']) ?> - Assistech</title><link rel="stylesheet" href="styles/assistech.css?v=101"><style>
 @page{ size:A4; margin:0; }
 body{ background:#e5e7eb; }
 .a4{ width:210mm; min-height:297mm; margin:0 auto; background:#fff; padding:15mm 15mm 12mm; box-sizing:border-box; }

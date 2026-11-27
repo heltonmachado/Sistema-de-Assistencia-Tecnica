@@ -14,19 +14,20 @@ if($_SERVER['REQUEST_METHOD']==='POST' && hash_equals($csrf, $_POST['csrf']??'')
 }
 try{ $lista=$pdo->query("SELECT * FROM cliente ORDER BY id DESC")->fetchAll(); }catch(Exception $e){ $lista=[]; $erro_db=$e->getMessage(); }
 ?>
-<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Clientes - Assistech</title><link rel="stylesheet" href="styles/assistech.css?v=100"></head>
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Clientes - Assistech</title>  <link rel="stylesheet" href="styles/assistech.css?v=101">
+</head>
 <body>
-<div class="topbar"><div class="topbar-inner"><b>ASSISTECH</b><nav><a href="dashboard.php">Dashboard</a><a href="clientes.php" class="active">Clientes</a><a href="ordens.php">Ordens</a><a href="tecnicos.php">Técnicos</a><a href="financeiro.php">Financeiro</a><a href="#" onclick="abrirModalSair();return false;">Sair</a></nav></div></div>
+<div class="topbar"><div class="topbar-inner"><b>ASSISTECH</b><nav><a href="dashboard.php" class="">Dashboard</a><a href="clientes.php" class="active">Clientes</a><a href="ordens.php">Ordens</a><a href="tecnicos.php">Técnicos</a><a href="financeiro.php">Financeiro</a><a href="#" onclick="abrirModalSair();return false;">Sair</a></nav></div></div>
 <div class="container">
 <h1>Clientes</h1><p class="sub">Cadastre e gerencie os clientes da assistência.</p>
 <?php if($erro_db): ?><div class="alert alert-error">Erro banco: <?= e($erro_db) ?></div><?php endif; ?>
 <?php if($msg): ?><div class="alert alert-ok"><?= e($msg) ?></div><?php endif; ?>
 <div class="card"><h3>Novo cliente</h3><form method="POST"><input type="hidden" name="csrf" value="<?= e($csrf) ?>"><input type="hidden" name="acao" value="cadastrar"><div class="form-grid"><div><label>Nome *</label><input name="nome" placeholder="Ex: Maria Silva" required></div><div><label>Telefone / WhatsApp</label><input name="telefone" placeholder="Ex: (91) 98599-5059"></div><div><label>E-mail</label><input type="email" name="email" placeholder="Ex: cliente@email.com"></div><div><label>Endereço</label><input name="endereco" placeholder="Ex: Rua, bairro, Belém"></div></div><div class="modal-actions"><button type="submit" class="btn">Cadastrar cliente</button></div></form></div>
 <h2>Lista de clientes</h2>
-<div style="display:flex;gap:8px;margin:12px 0;"><input id="busca-cliente" placeholder="Buscar por nome ou telefone..." onkeyup="filtrarClientes()" style="flex:1;padding:9px 12px;border:1px solid #e2e8f0;border-radius:8px;"><span style="align-self:center;font-size:13px;color:#64748b;">Digite para filtrar</span></div><script>function filtrarClientes(){ const v=document.getElementById('busca-cliente').value.toLowerCase(); document.querySelectorAll('table tr').forEach((tr,i)=>{ if(i===0) return; tr.style.display = tr.innerText.toLowerCase().includes(v) ? '' : 'none'; }); }</script>
+<div><input id="busca-cliente" placeholder="Buscar por nome ou telefone..." onkeyup="filtrarClientes()"><span>Digite para filtrar</span></div><script>function filtrarClientes(){ const v=document.getElementById('busca-cliente').value.toLowerCase(); document.querySelectorAll('table tr').forEach((tr,i)=>{ if(i===0) return; tr.style.display = tr.innerText.toLowerCase().includes(v) ? '' : 'none'; }); }</script>
 <table><tr><th>#</th><th>Nome</th><th>Telefone</th><th>E-mail</th><th>Endereço</th><th>Ações</th></tr>
 <?php if(!$lista): ?><tr><td colspan="6">Nenhum cliente ainda. Cadastre o primeiro acima.</td></tr><?php endif; ?>
-<?php foreach($lista as $c): ?><tr><td>#<?= e($c['id']) ?></td><td><?= e($c['nome']) ?></td><td><?= e($c['telefone']?:'-') ?></td><td><?= e($c['email']) ?></td><td><?= e($c['endereco']) ?></td><td><a href="ordens.php?cliente_id=<?= $c['id'] ?>" style="background:#7c3aed;color:#fff;padding:6px 12px;border-radius:8px;text-decoration:none;white-space:nowrap">+ OS</a> <button type="button" class="btn btn-ver" onclick="verCliente(this)">Ver</button> <button type="button" class="btn btn-secondary" onclick="abrirModalEditar(<?= e($c['id']) ?>, '<?= e(addslashes($c['nome'])) ?>', '<?= e(addslashes($c['telefone']??'')) ?>', '<?= e(addslashes($c['email']??'')) ?>', '<?= e(addslashes($c['endereco']??'')) ?>')">Editar</button> <a href="ordens.php" class="btn btn-nova-ordem">+ Nova Ordem</a> <button type="button" class="btn btn-whats" onclick="abrirWhats(this)">WhatsApp</button> <button type="button" class="btn btn-danger" onclick="abrirModalExcluir(<?= e($c['id']) ?>, '<?= e(addslashes($c['nome'])) ?>')">Excluir</button></td></tr><?php endforeach; ?>
+<?php foreach($lista as $c): ?><tr><td>#<?= e($c['id']) ?></td><td><?= e($c['nome']) ?></td><td><?= e($c['telefone']?:'-') ?></td><td><?= e($c['email']) ?></td><td><?= e($c['endereco']) ?></td><td><button type="button" class="btn btn-ver" onclick="verCliente(this)">Ver</button> <button type="button" class="btn btn-secondary" onclick="abrirModalEditar(<?= e($c['id']) ?>, '<?= e(addslashes($c['nome'])) ?>', '<?= e(addslashes($c['telefone']??'')) ?>', '<?= e(addslashes($c['email']??'')) ?>', '<?= e(addslashes($c['endereco']??'')) ?>')">Editar</button> <a href="ordens.php" class="btn btn-nova-ordem">+ Nova Ordem</a> <button type="button" class="btn btn-whats" onclick="abrirWhats(this)">WhatsApp</button> <button type="button" class="btn btn-danger" onclick="abrirModalExcluir(<?= e($c['id']) ?>, '<?= e(addslashes($c['nome'])) ?>')">Excluir</button></td></tr><?php endforeach; ?>
 </table>
 <div class="foot">© 2026 Assistech • Painel do Técnico</div>
 </div>
@@ -48,7 +49,7 @@ document.addEventListener('keydown', function(e){ if(e.key==='Escape'){ fecharMo
 </script>
 
 <!-- MODAL VER CLIENTE -->
-<div id="modal-ver-cliente" class="modal-backdrop" onclick="if(event.target===this) fecharModalVerCliente()"><div class="modal-card"><div class="modal-accent"></div><div class="modal-body"><h3>Cliente <span id="ver-cliente-titulo"></span></h3><div id="ver-cliente-conteudo" style="line-height:1.8;font-size:14px;"></div><div class="modal-actions"><button type="button" onclick="fecharModalVerCliente()" class="btn btn-secondary">Fechar</button><a href="ordens.php" class="btn">Ver ordens</a></div></div></div></div>
+<div id="modal-ver-cliente" class="modal-backdrop" onclick="if(event.target===this) fecharModalVerCliente()"><div class="modal-card"><div class="modal-accent"></div><div class="modal-body"><h3>Cliente <span id="ver-cliente-titulo"></span></h3><div id="ver-cliente-conteudo"></div><div class="modal-actions"><button type="button" onclick="fecharModalVerCliente()" class="btn btn-secondary">Fechar</button><a href="ordens.php" class="btn">Ver ordens</a></div></div></div></div>
 <!-- MODAL EXCLUIR CLIENTE -->
 <div id="modal-excluir-cliente" class="modal-backdrop" onclick="if(event.target===this) fecharModalExcluirCliente()"><div class="modal-card"><div class="modal-accent danger"></div><div class="modal-body"><div class="modal-icon">!</div><h3>Excluir cliente?</h3><p id="excluir-cliente-texto">Tem certeza?</p><div class="modal-detalhe">Se o cliente tiver ordens, não será excluído. Essa ação não pode ser desfeita.</div><div class="modal-actions"><button type="button" onclick="fecharModalExcluirCliente()" class="btn btn-secondary">Cancelar</button><button type="button" class="btn btn-danger" onclick="confirmarExcluirCliente()">Excluir mesmo</button></div></div></div></div>
 <script>
@@ -93,4 +94,3 @@ function abrirWhats(btn){
 </script>
 
 </body></html>
-<style>table td:nth-child(5){max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}</style>
