@@ -2,3 +2,9 @@ docker-compose.yml.bak
 .env
 *.log
 vendor/
+*.bak
+*.bak*
+*.TRAVADO_FINAL
+*.bak2
+*.bak3
+*.bak4
